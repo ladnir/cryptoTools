@@ -22,7 +22,7 @@ namespace tests_cryptoTools
         namespace Monty = osuCrypto::Montgomery25519;
         using Implementation = osuCrypto::details::curve25519::Implementation;
 
-#if defined(CRYPTOTOOLS_EDWARDS25519_IFMA)
+#if defined(OC_ENABLE_AVX512_IFMA)
         static_assert(Monty::Backend::implementation ==
             Implementation::Avx512Ifma);
 #elif defined(CRYPTOTOOLS_EDWARDS25519_ASM)

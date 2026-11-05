@@ -9,7 +9,7 @@
 #include <sodium.h>
 #endif
 
-#ifdef CRYPTOTOOLS_EDWARDS25519_IFMA
+#ifdef OC_ENABLE_AVX512_IFMA
 extern "C" {
 #include <cryptoTools/Crypto/Edwards25519/ifma/ge8x_ifma.h>
 }
@@ -29,7 +29,7 @@ namespace Montgomery25519
                         const std::uint8_t scalar[encodedSize],
                         const std::uint8_t point[encodedSize]) noexcept
         {
-#if defined(CRYPTOTOOLS_EDWARDS25519_IFMA)
+#if defined(OC_ENABLE_AVX512_IFMA)
             if (osuCrypto_montgomery25519_has_small_order_ref(point))
                 return false;
             alignas(64) std::uint8_t points[lanes * encodedSize];
@@ -64,7 +64,7 @@ namespace Montgomery25519
             const std::uint8_t points[lanes * encodedSize],
             const std::array<Scalar, lanes>& scalars) noexcept
         {
-#if defined(CRYPTOTOOLS_EDWARDS25519_IFMA)
+#if defined(OC_ENABLE_AVX512_IFMA)
             alignas(64) std::uint8_t scalarBytes[lanes * encodedSize];
             for (std::size_t lane = 0; lane != lanes; ++lane)
             {
@@ -226,7 +226,7 @@ namespace Montgomery25519
 
     bool Point8::tryMul(const Scalar& scalar, Point8& result) const noexcept
     {
-#if defined(CRYPTOTOOLS_EDWARDS25519_IFMA)
+#if defined(OC_ENABLE_AVX512_IFMA)
         std::uint8_t scalarBytes[encodedSize];
         scalar.toBytes(scalarBytes);
         for (std::size_t lane = 0; lane != lanes; ++lane)
@@ -278,7 +278,7 @@ namespace Montgomery25519
     void Backend::init() noexcept
     {
 #if defined(SODIUM_MONTGOMERY) && \
-    !defined(CRYPTOTOOLS_EDWARDS25519_IFMA) && \
+    !defined(OC_ENABLE_AVX512_IFMA) && \
     !defined(CRYPTOTOOLS_EDWARDS25519_ASM)
         const int initialized = sodium_init();
         (void)initialized;

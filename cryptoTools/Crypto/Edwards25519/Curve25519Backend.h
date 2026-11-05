@@ -270,7 +270,7 @@ namespace Backend
     constexpr std::size_t encodedSize = Edwards25519::encodedSize;
     constexpr std::size_t lanes = Edwards25519::lanes;
 
-#if defined(CRYPTOTOOLS_EDWARDS25519_IFMA)
+#if defined(OC_ENABLE_AVX512_IFMA)
     constexpr auto implementation = details::curve25519::Implementation::Avx512Ifma;
     using Scalar = Edwards25519::Scalar;
     using Point = Edwards25519::Point;
@@ -302,7 +302,7 @@ namespace Backend
     constexpr std::size_t uniformSize = Ristretto255::uniformSize;
     constexpr std::size_t lanes = Ristretto255::lanes;
 
-#if defined(CRYPTOTOOLS_EDWARDS25519_IFMA)
+#if defined(OC_ENABLE_AVX512_IFMA)
     constexpr auto implementation = details::curve25519::Implementation::Avx512Ifma;
     using Scalar = Ristretto255::Scalar;
     using Point = Ristretto255::Point;

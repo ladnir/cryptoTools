@@ -14,7 +14,7 @@ namespace tests_cryptoTools
         namespace Ristretto = osuCrypto::Ristretto255::Backend;
         using Implementation = osuCrypto::details::curve25519::Implementation;
 
-#if defined(CRYPTOTOOLS_EDWARDS25519_IFMA)
+#if defined(OC_ENABLE_AVX512_IFMA)
         static_assert(Edwards::implementation == Implementation::Avx512Ifma);
         static_assert(Ristretto::implementation == Implementation::Avx512Ifma);
 #elif defined(CRYPTOTOOLS_EDWARDS25519_ASM)

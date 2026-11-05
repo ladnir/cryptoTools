@@ -22,11 +22,11 @@ jobs:
       matrix:
         include:
           - backend: portable-c
-            options: -DENABLE_EDWARDS25519_ASM=OFF -DENABLE_EDWARDS25519_IFMA=OFF -DENABLE_SODIUM=OFF -DENABLE_RELIC=OFF
+            options: -DENABLE_EDWARDS25519_ASM=OFF -DOC_ENABLE_AVX512_IFMA=OFF -DENABLE_SODIUM=OFF -DENABLE_RELIC=OFF
           - backend: assembly
-            options: -DENABLE_EDWARDS25519_ASM=ON -DENABLE_EDWARDS25519_IFMA=OFF -DENABLE_SODIUM=ON -DENABLE_RELIC=ON
+            options: -DENABLE_EDWARDS25519_ASM=ON -DOC_ENABLE_AVX512_IFMA=OFF -DENABLE_SODIUM=ON -DENABLE_RELIC=ON
           - backend: sodium
-            options: -DENABLE_EDWARDS25519_ASM=OFF -DENABLE_EDWARDS25519_IFMA=OFF -DENABLE_SODIUM=ON -DENABLE_RELIC=ON
+            options: -DENABLE_EDWARDS25519_ASM=OFF -DOC_ENABLE_AVX512_IFMA=OFF -DENABLE_SODIUM=ON -DENABLE_RELIC=ON
     steps:
       - uses: actions/checkout@v5
         with:
@@ -68,7 +68,7 @@ jobs:
           -DCMAKE_BUILD_TYPE=Release
           -DFETCH_AUTO=ON
           -DENABLE_EDWARDS25519_ASM=ON
-          -DENABLE_EDWARDS25519_IFMA=OFF
+          -DOC_ENABLE_AVX512_IFMA=OFF
           -DENABLE_SODIUM=OFF
           -DENABLE_RELIC=OFF
           -DENABLE_COPROTO=OFF
@@ -96,7 +96,7 @@ jobs:
         run: >-
           cmake -S . -B out/build/ifma-ci
           -DCMAKE_BUILD_TYPE=Release
-          -DENABLE_EDWARDS25519_IFMA=ON
+          -DOC_ENABLE_AVX512_IFMA=ON
           -DENABLE_COPROTO=OFF
           -DENABLE_CIRCUITS=OFF
           -DFETCH_AUTO=ON

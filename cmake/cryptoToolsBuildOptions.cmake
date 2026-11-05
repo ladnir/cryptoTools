@@ -76,7 +76,7 @@ option(ENABLE_OPENSSL   "compile with OpenSSL networking integration" OFF)
 option(ENABLE_ASAN      "build with asan" OFF)
 option(ENABLE_PIC       "compile with -fPIC " OFF)
 option(ENABLE_EDWARDS25519_ASM "use the x86-64 Edwards25519 assembly backend" OFF)
-option(ENABLE_EDWARDS25519_IFMA "use the eight-lane AVX-512 IFMA Edwards25519 backend" OFF)
+option(OC_ENABLE_AVX512_IFMA "compile AVX-512 IFMA implementations (requires an IFMA-capable CPU for static backends)" OFF)
 
 option(VERBOSE_FETCH    "" ON)
 
@@ -115,10 +115,10 @@ if(ENABLE_EDWARDS25519_ASM AND
 	set(ENABLE_EDWARDS25519_ASM OFF CACHE BOOL "use the x86-64 Edwards25519 assembly backend" FORCE)
 endif()
 
-if(ENABLE_EDWARDS25519_IFMA AND
+if(OC_ENABLE_AVX512_IFMA AND
    NOT CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
-	message(WARNING "The Edwards25519 IFMA backend requires x86-64; disabling it")
-	set(ENABLE_EDWARDS25519_IFMA OFF CACHE BOOL "use the eight-lane AVX-512 IFMA Edwards25519 backend" FORCE)
+	message(WARNING "OC_ENABLE_AVX512_IFMA requires x86-64; disabling it")
+	set(OC_ENABLE_AVX512_IFMA OFF CACHE BOOL "compile AVX-512 IFMA implementations (requires an IFMA-capable CPU for static backends)" FORCE)
 endif()
 
 if(ENABLE_BOOST AND (CRYPTO_TOOLS_STD_VER EQUAL 14 OR CRYPTO_TOOLS_STD_VER EQUAL 17))
@@ -217,6 +217,6 @@ message(STATUS "Option: ENABLE_AVX512       = ${ENABLE_AVX512}")
 message(STATUS "Option: ENABLE_BMI2         = ${ENABLE_BMI2}")
 message(STATUS "Option: ENABLE_PIC          = ${ENABLE_PIC}")
 message(STATUS "Option: ENABLE_EDWARDS25519_ASM = ${ENABLE_EDWARDS25519_ASM}")
-message(STATUS "Option: ENABLE_EDWARDS25519_IFMA = ${ENABLE_EDWARDS25519_IFMA}")
+message(STATUS "Option: OC_ENABLE_AVX512_IFMA = ${OC_ENABLE_AVX512_IFMA}")
 message(STATUS "Option: ENABLE_ASAN         = ${ENABLE_ASAN}\n\n")
 

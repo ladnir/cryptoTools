@@ -95,7 +95,7 @@ add_library(cryptoToolsEdwards25519Objects OBJECT
     ${EDWARDS25519_COMMON_SOURCES}
     ${EDWARDS25519_BACKEND_SOURCES})
 
-if(ENABLE_EDWARDS25519_IFMA)
+if(OC_ENABLE_AVX512_IFMA)
     target_sources(cryptoToolsEdwards25519Objects PRIVATE ifma/ge8x_ifma.cpp)
     if(MSVC)
         set_source_files_properties(ifma/ge8x_ifma.cpp PROPERTIES
@@ -109,7 +109,7 @@ endif()
 # Select the public curve facades at compile time. Edwards25519 always uses
 # cryptoTools' implementation; libsodium remains the optimized Ristretto255
 # fallback when neither native backend is enabled.
-if(NOT ENABLE_EDWARDS25519_IFMA AND NOT ENABLE_EDWARDS25519_ASM)
+if(NOT OC_ENABLE_AVX512_IFMA AND NOT ENABLE_EDWARDS25519_ASM)
     if(ENABLE_SODIUM)
         target_compile_definitions(cryptoTools PUBLIC
             CRYPTOTOOLS_RISTRETTO255_BACKEND_SODIUM=1)
@@ -152,12 +152,6 @@ if(ENABLE_EDWARDS25519_ASM)
     endif()
 endif()
 
-if(ENABLE_EDWARDS25519_IFMA)
-    target_compile_definitions(cryptoToolsEdwards25519Objects PRIVATE
-        CRYPTOTOOLS_EDWARDS25519_IFMA=1)
-    target_compile_definitions(cryptoTools PUBLIC
-        CRYPTOTOOLS_EDWARDS25519_IFMA=1)
-endif()
 
 target_sources(cryptoTools PRIVATE
     $<TARGET_OBJECTS:cryptoToolsEdwards25519Objects>)

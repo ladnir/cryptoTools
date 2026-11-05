@@ -100,7 +100,7 @@ namespace Backend
     constexpr std::size_t encodedSize = Montgomery25519::encodedSize;
     constexpr std::size_t lanes = Montgomery25519::lanes;
 
-#if defined(CRYPTOTOOLS_EDWARDS25519_IFMA)
+#if defined(OC_ENABLE_AVX512_IFMA)
     constexpr auto implementation =
         details::curve25519::Implementation::Avx512Ifma;
 #elif defined(CRYPTOTOOLS_EDWARDS25519_ASM)

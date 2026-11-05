@@ -1,7 +1,7 @@
 #include "Edwards25519.h"
 
 #if defined(CRYPTOTOOLS_EDWARDS25519_ASM) && \
-    !defined(CRYPTOTOOLS_EDWARDS25519_IFMA)
+    !defined(OC_ENABLE_AVX512_IFMA)
 #include "batch/ge4x_fixed_point_table.h"
 #endif
 
@@ -278,7 +278,7 @@ namespace Edwards25519
 
     Point8::Point8() noexcept
     {
-#ifdef CRYPTOTOOLS_EDWARDS25519_IFMA
+#ifdef OC_ENABLE_AVX512_IFMA
         ge8x_setneutral(&mValue);
 #else
         ge4x_setneutral(&mValue[0]);
@@ -289,7 +289,7 @@ namespace Edwards25519
     Point8 Point8::broadcast(const Point& point) noexcept
     {
         Point8 r{Uninitialized{}};
-#ifdef CRYPTOTOOLS_EDWARDS25519_IFMA
+#ifdef OC_ENABLE_AVX512_IFMA
         ge8x_from_ge25519(&r.mValue, &point.mValue);
 #else
         ge4x_from_ge25519(&r.mValue[0], &point.mValue);
@@ -325,7 +325,7 @@ namespace Edwards25519
         Point8 q0{Uninitialized{}};
         Point8 q1{Uninitialized{}};
         Point8 result{Uninitialized{}};
-#ifdef CRYPTOTOOLS_EDWARDS25519_IFMA
+#ifdef OC_ENABLE_AVX512_IFMA
         ge8x_map_to_curve_elligator2(&q0.mValue, u0.data());
         ge8x_map_to_curve_elligator2(&q1.mValue, u1.data());
         ge8x_add(&result.mValue, &q0.mValue, &q1.mValue);
@@ -355,7 +355,7 @@ namespace Edwards25519
         sc25519 s[lanes];
         for (std::size_t i = 0; i != lanes; ++i)
             s[i] = scalars[i].mValue;
-#ifdef CRYPTOTOOLS_EDWARDS25519_IFMA
+#ifdef OC_ENABLE_AVX512_IFMA
         ge8x_scalarsmults_base(&r.mValue, s);
 #else
         ge4x_scalarsmults_base(&r.mValue[0], s);
@@ -367,7 +367,7 @@ namespace Edwards25519
     Point8 Point8::mul(const Scalar& scalar) const noexcept
     {
         Point8 r{Uninitialized{}};
-#ifdef CRYPTOTOOLS_EDWARDS25519_IFMA
+#ifdef OC_ENABLE_AVX512_IFMA
         ge8x_scalarmult(&r.mValue, &mValue, &scalar.mValue);
 #else
         ge4x p0 = mValue[0];
@@ -381,14 +381,14 @@ namespace Edwards25519
     Point8 Point8::mul(const std::array<Scalar, lanes>& scalars) const noexcept
     {
         Point8 r{Uninitialized{}};
-#ifndef CRYPTOTOOLS_EDWARDS25519_IFMA
+#ifndef OC_ENABLE_AVX512_IFMA
         ge4x p0 = mValue[0];
         ge4x p1 = mValue[1];
 #endif
         sc25519 s[lanes];
         for (std::size_t i = 0; i != lanes; ++i)
             s[i] = scalars[i].mValue;
-#ifdef CRYPTOTOOLS_EDWARDS25519_IFMA
+#ifdef OC_ENABLE_AVX512_IFMA
         ge8x_scalarsmults(&r.mValue, &mValue, s);
 #else
         ge4x_scalarsmults(&r.mValue[0], &p0, s);
@@ -400,7 +400,7 @@ namespace Edwards25519
     Point8 Point8::operator+(const Point8& rhs) const noexcept
     {
         Point8 r{Uninitialized{}};
-#ifdef CRYPTOTOOLS_EDWARDS25519_IFMA
+#ifdef OC_ENABLE_AVX512_IFMA
         ge8x_add(&r.mValue, &mValue, &rhs.mValue);
 #else
         ge4x_add(&r.mValue[0], &mValue[0], &rhs.mValue[0]);
@@ -412,7 +412,7 @@ namespace Edwards25519
     Point8 Point8::operator-(const Point8& rhs) const noexcept
     {
         Point8 r{Uninitialized{}};
-#ifdef CRYPTOTOOLS_EDWARDS25519_IFMA
+#ifdef OC_ENABLE_AVX512_IFMA
         ge8x_sub(&r.mValue, &mValue, &rhs.mValue);
 #else
         ge4x_sub(&r.mValue[0], &mValue[0], &rhs.mValue[0]);
@@ -424,7 +424,7 @@ namespace Edwards25519
     Point8 Point8::doubled() const noexcept
     {
         Point8 r{Uninitialized{}};
-#ifdef CRYPTOTOOLS_EDWARDS25519_IFMA
+#ifdef OC_ENABLE_AVX512_IFMA
         ge8x_double(&r.mValue, &mValue);
 #else
         ge4x_double(&r.mValue[0], &mValue[0]);
@@ -444,7 +444,7 @@ namespace Edwards25519
                                  const std::array<std::uint8_t, lanes>& select) noexcept
     {
         auto bits = select;
-#ifdef CRYPTOTOOLS_EDWARDS25519_IFMA
+#ifdef OC_ENABLE_AVX512_IFMA
         ge8x_cmovs(&mValue, &source.mValue, bits.data());
 #else
         ge4x_cmovs(&mValue[0], &source.mValue[0], bits.data());
@@ -461,7 +461,7 @@ namespace Edwards25519
         std::array<std::uint8_t, lanes * encodedSize> copy;
         for (std::size_t i = 0; i != copy.size(); ++i)
             copy[i] = bytes[i];
-#ifdef CRYPTOTOOLS_EDWARDS25519_IFMA
+#ifdef OC_ENABLE_AVX512_IFMA
         ge8x decoded;
         if (ge8x_unpack_vartime(&decoded, copy.data()) != 0)
             return false;
@@ -480,7 +480,7 @@ namespace Edwards25519
 
     void Point8::toBytes(std::uint8_t bytes[lanes * encodedSize]) const noexcept
     {
-#ifdef CRYPTOTOOLS_EDWARDS25519_IFMA
+#ifdef OC_ENABLE_AVX512_IFMA
         ge8x_pack(bytes, &mValue);
 #elif defined(CRYPTOTOOLS_EDWARDS25519_ASM)
         ge4x_pack2(bytes, mValue);
@@ -493,7 +493,7 @@ namespace Edwards25519
     struct FixedPointTable::Impl
     {
 #if defined(CRYPTOTOOLS_EDWARDS25519_ASM) && \
-    !defined(CRYPTOTOOLS_EDWARDS25519_IFMA)
+    !defined(OC_ENABLE_AVX512_IFMA)
         details::Ge4xFixedPointTable table;
         explicit Impl(const ge25519& point) : table(point) {}
 #else
@@ -517,7 +517,7 @@ namespace Edwards25519
         for (std::size_t lane = 0; lane != lanes; ++lane)
             s[lane] = scalars[lane].mValue;
         Point8 result{Point8::Uninitialized{}};
-#ifdef CRYPTOTOOLS_EDWARDS25519_IFMA
+#ifdef OC_ENABLE_AVX512_IFMA
         ge8x point;
         ge8x_from_ge25519(&point, &mImpl->point);
         ge8x_scalarsmults(&result.mValue, &point, s);

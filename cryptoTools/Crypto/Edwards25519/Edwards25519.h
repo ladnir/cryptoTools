@@ -10,12 +10,12 @@
 
 extern "C" {
 #include <cryptoTools/Crypto/Edwards25519/portable/ge25519.h>
-#ifndef CRYPTOTOOLS_EDWARDS25519_IFMA
+#ifndef OC_ENABLE_AVX512_IFMA
 #include <cryptoTools/Crypto/Edwards25519/batch/ge4x.h>
 #endif
 }
 
-#ifdef CRYPTOTOOLS_EDWARDS25519_IFMA
+#ifdef OC_ENABLE_AVX512_IFMA
 #include <cryptoTools/Crypto/Edwards25519/ifma/ge8x_ifma.h>
 #endif
 
@@ -28,13 +28,13 @@ namespace Edwards25519
 
     class FixedPointTable;
 
-#if defined(CRYPTOTOOLS_EDWARDS25519_IFMA) || defined(CRYPTOTOOLS_EDWARDS25519_ASM)
+#if defined(OC_ENABLE_AVX512_IFMA) || defined(CRYPTOTOOLS_EDWARDS25519_ASM)
     constexpr bool hasOptimizedBackend = true;
 #else
     constexpr bool hasOptimizedBackend = false;
 #endif
 
-#ifdef CRYPTOTOOLS_EDWARDS25519_IFMA
+#ifdef OC_ENABLE_AVX512_IFMA
     constexpr bool hasIfmaBackend = true;
 #else
     constexpr bool hasIfmaBackend = false;
@@ -117,7 +117,7 @@ namespace Edwards25519
     private:
         struct Uninitialized {};
         explicit Point8(Uninitialized) noexcept {}
-#ifdef CRYPTOTOOLS_EDWARDS25519_IFMA
+#ifdef OC_ENABLE_AVX512_IFMA
         ge8x mValue;
 #else
         ge4x mValue[2];

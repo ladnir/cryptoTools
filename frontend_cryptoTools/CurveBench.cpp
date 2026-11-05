@@ -95,7 +95,7 @@ namespace
             benchmarkSink ^ encoded[0] ^ encoded[encoded.size() - 1]);
     }
 
-#ifndef CRYPTOTOOLS_EDWARDS25519_IFMA
+#ifndef OC_ENABLE_AVX512_IFMA
     void consume(const ge4x& point)
     {
         alignas(32) std::array<std::uint8_t,
@@ -106,7 +106,7 @@ namespace
     }
 #endif
 
-#ifdef CRYPTOTOOLS_EDWARDS25519_IFMA
+#ifdef OC_ENABLE_AVX512_IFMA
     void consume(const ge8x& point)
     {
         alignas(64) std::array<std::uint8_t,
@@ -133,7 +133,7 @@ namespace
     {
         std::array<fe25519, ed::lanes> u0;
         std::array<fe25519, ed::lanes> u1;
-#ifdef CRYPTOTOOLS_EDWARDS25519_IFMA
+#ifdef OC_ENABLE_AVX512_IFMA
         alignas(64) ge8x q0;
         alignas(64) ge8x q1;
         alignas(64) ge8x result;
@@ -159,7 +159,7 @@ namespace
 
         void operator()()
         {
-#ifdef CRYPTOTOOLS_EDWARDS25519_IFMA
+#ifdef OC_ENABLE_AVX512_IFMA
             ge8x_map_to_curve_elligator2(&q0, u0.data());
             ge8x_map_to_curve_elligator2(&q1, u1.data());
             ge8x_add(&result, &q0, &q1);
@@ -210,7 +210,7 @@ namespace
         EdwardsMapState mapState(prng);
         results[1] = measure(
             mapState, ed::lanes, targetMilliseconds, repetitions);
-#ifdef CRYPTOTOOLS_EDWARDS25519_IFMA
+#ifdef OC_ENABLE_AVX512_IFMA
         consume(mapState.result);
 #else
         consume(mapState.result[0]);

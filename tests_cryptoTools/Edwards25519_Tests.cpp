@@ -322,7 +322,7 @@ namespace tests_cryptoTools
             }
         }
 
-#ifndef CRYPTOTOOLS_EDWARDS25519_IFMA
+#ifndef OC_ENABLE_AVX512_IFMA
         constexpr std::size_t backendLanes = 4;
         std::array<sc25519, backendLanes> rawScalars;
         for (std::size_t i = 0; i != backendLanes; ++i)
